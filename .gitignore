@@ -1,0 +1,8 @@
+/target
+/.idea
+/backend/.idea
+/slint_gui.settings.json
+/backend/target
+/backend/data
+/.env
+/backend/.env

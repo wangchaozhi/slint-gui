@@ -1,0 +1,486 @@
+import { Button, LineEdit, VerticalBox } from "std-widgets.slint";
+
+component SidebarCard inherits Rectangle {
+    in property <string> title: "";
+    in property <string> body: "";
+
+    border-radius: 22px;
+    background: #ffffff;
+    border-width: 1px;
+    border-color: #d7e3ee;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 8px;
+
+        Text { text: root.title; color: #17324d; font-size: 17px; font-weight: 700; }
+        Text { text: root.body; color: #678099; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+component StatTile inherits Rectangle {
+    in property <string> title: "";
+    in property <string> value: "";
+    in property <color> accent: #2466a4;
+
+    border-radius: 22px;
+    background: #ffffff;
+    border-width: 1px;
+    border-color: #d8e2ee;
+
+    Rectangle {
+        width: 5px;
+        height: parent.height - 24px;
+        x: 14px;
+        y: 12px;
+        border-radius: 3px;
+        background: root.accent;
+    }
+
+    VerticalBox {
+        padding-left: 30px;
+        padding-right: 18px;
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 6px;
+
+        Text { text: root.title; color: #5f768d; font-size: 13px; }
+        Text { text: root.value; color: #102944; font-size: 30px; font-weight: 800; }
+    }
+}
+
+component PanelCard inherits Rectangle {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+
+    border-radius: 24px;
+    background: #ffffff;
+    border-width: 1px;
+    border-color: #d8e2ee;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 10px;
+
+        Text { text: root.title; color: #102944; font-size: 20px; font-weight: 800; }
+        Text { text: root.subtitle; color: #62798f; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+component FieldLabel inherits Text {
+    color: #17324d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+component ActionTab inherits Rectangle {
+    in property <string> label: "";
+    in property <bool> active: false;
+    callback clicked();
+
+    border-radius: 18px;
+    background: root.active ? #123a62 : #edf3f8;
+    border-width: 1px;
+    border-color: root.active ? #123a62 : #d6e2ec;
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    Text {
+        text: root.label;
+        color: root.active ? #f7fbff : #17324d;
+        font-size: 13px;
+        font-weight: 700;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+}
+
+export component HomeView inherits Rectangle {
+    in property <string> welcome-name: "";
+    in property <string> session-summary: "";
+    in property <string> status-message: "";
+    in property <bool> status-success: false;
+    in property <bool> is-admin: false;
+    in property <bool> can-refresh-admin: false;
+    in property <bool> can-create-user: false;
+    in property <bool> can-create-role: false;
+    in property <bool> can-create-menu: false;
+    in property <bool> can-assign-user-roles: false;
+    in property <bool> can-assign-role-menus: false;
+    in property <bool> admin-loading: false;
+    in property <bool> admin-success: false;
+    in property <string> admin-message: "";
+    in property <int> users-count: 0;
+    in property <int> roles-count: 0;
+    in property <int> menus-count: 0;
+    in property <string> users-summary: "";
+    in property <string> roles-summary: "";
+    in property <string> menus-summary: "";
+    in-out property <int> current-admin-section: 0;
+    in-out property <string> new-user-username: "";
+    in-out property <string> new-user-password: "";
+    in-out property <string> new-user-display-name: "";
+    in-out property <string> new-role-name: "";
+    in-out property <string> new-role-code: "";
+    in-out property <string> new-role-description: "";
+    in-out property <string> new-menu-parent-id: "";
+    in-out property <string> new-menu-name: "";
+    in-out property <string> new-menu-code: "";
+    in-out property <string> new-menu-path: "";
+    in-out property <string> new-menu-icon: "";
+    in-out property <string> new-menu-sort-order: "0";
+    in-out property <string> assign-user-id: "";
+    in-out property <string> assign-role-ids: "";
+    in-out property <string> assign-menu-role-id: "";
+    in-out property <string> assign-menu-ids: "";
+
+    callback logout-requested();
+    callback refresh-admin-requested();
+    callback create-user-requested(string, string, string);
+    callback create-role-requested(string, string, string);
+    callback create-menu-requested(string, string, string, string, string, string);
+    callback assign-user-roles-requested(string, string);
+    callback assign-role-menus-requested(string, string);
+
+    background: #eef3f8;
+
+    HorizontalLayout {
+        width: parent.width;
+        height: parent.height;
+        spacing: 0px;
+
+        Rectangle {
+            width: 250px;
+            background: #0d2238;
+
+            VerticalBox {
+                padding: 24px;
+                spacing: 16px;
+
+                Text { text: "Slint Console"; color: #f3f7fb; font-size: 24px; font-weight: 800; }
+                Text {
+                    text: "统一登录后的企业管理工作台";
+                    color: #8ca8c2;
+                    font-size: 14px;
+                    wrap: word-wrap;
+                }
+
+                Rectangle { height: 1px; background: #ffffff12; }
+
+                SidebarCard { title: "当前会话"; body: root.session-summary; }
+                SidebarCard {
+                    title: "用户身份";
+                    body: "欢迎你，" + root.welcome-name + "。管理员可以直接管理用户、角色与菜单。";
+                }
+
+                Rectangle {
+                    border-radius: 18px;
+                    background: root.admin-success ? #e6f6ec : #fff2f0;
+                    border-width: 1px;
+                    border-color: root.admin-success ? #b8e0c3 : #f1cbc3;
+
+                    Text {
+                        text: root.admin-message;
+                        color: root.admin-success ? #1f6d3f : #a33d31;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        width: parent.width - 24px;
+                        x: 12px;
+                        y: 12px;
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+
+                Button { text: "刷新管理数据"; visible: root.can-refresh-admin; enabled: root.can-refresh-admin && !root.admin-loading; clicked => { root.refresh-admin-requested(); } }
+                Button { text: "退出登录"; clicked => { root.logout-requested(); } }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+
+            VerticalBox {
+                padding: 26px;
+                spacing: 16px;
+
+                Rectangle {
+                    height: 128px;
+                    border-radius: 28px;
+                    background: @linear-gradient(135deg, #123457 0%, #1f6ea7 58%, #31a9a0 100%);
+
+                    Text {
+                        text: "欢迎回来，" + root.welcome-name;
+                        color: #f6fbff;
+                        font-size: 34px;
+                        font-weight: 800;
+                        x: 28px;
+                        y: 24px;
+                    }
+
+                    Text {
+                        text: root.status-message;
+                        color: #d9edf9;
+                        font-size: 15px;
+                        x: 28px;
+                        y: 76px;
+                        width: parent.width - 56px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 14px;
+
+                    StatTile { title: "用户"; value: root.users-count + ""; accent: #215f9a; horizontal-stretch: 1; }
+                    StatTile { title: "角色"; value: root.roles-count + ""; accent: #1f7a45; horizontal-stretch: 1; }
+                    StatTile { title: "菜单"; value: root.menus-count + ""; accent: #bd7f2d; horizontal-stretch: 1; }
+                    StatTile {
+                        title: "权限";
+                        value: root.is-admin ? "管理员" : "普通用户";
+                        accent: root.is-admin ? #8b3cce : #7c8791;
+                        horizontal-stretch: 1;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+
+                    ActionTab {
+                        width: 130px;
+                        height: 38px;
+                        label: "概览";
+                        active: root.current-admin-section == 0;
+                        clicked => { root.current-admin-section = 0; }
+                    }
+                    ActionTab {
+                        width: 130px;
+                        height: 38px;
+                        label: "创建";
+                        active: root.current-admin-section == 1;
+                        clicked => { root.current-admin-section = 1; }
+                    }
+                    ActionTab {
+                        width: 130px;
+                        height: 38px;
+                        label: "分配";
+                        active: root.current-admin-section == 2;
+                        clicked => { root.current-admin-section = 2; }
+                    }
+                }
+
+                if root.current-admin-section == 0 : Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+
+                    VerticalBox {
+                        spacing: 14px;
+
+                        HorizontalLayout {
+                            spacing: 14px;
+
+                            PanelCard {
+                                title: "用户列表";
+                                subtitle: root.users-summary;
+                                horizontal-stretch: 1;
+                            }
+                            PanelCard {
+                                title: "角色列表";
+                                subtitle: root.roles-summary;
+                                horizontal-stretch: 1;
+                            }
+                        }
+
+                        PanelCard {
+                            title: "菜单列表";
+                            subtitle: root.menus-summary;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+
+                if root.current-admin-section == 1 : Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+
+                    VerticalBox {
+                        spacing: 14px;
+
+                        HorizontalLayout {
+                            spacing: 14px;
+
+                            PanelCard {
+                                title: "创建用户";
+                                subtitle: "创建一个新的登录账号。";
+                                horizontal-stretch: 1;
+
+                                VerticalBox {
+                                    x: 18px;
+                                    y: 58px;
+                                    width: parent.width - 36px;
+                                    spacing: 8px;
+                                    FieldLabel { text: "用户名"; }
+                                    LineEdit { text <=> root.new-user-username; placeholder-text: "例如：operator"; }
+                                    FieldLabel { text: "密码"; }
+                                    LineEdit { text <=> root.new-user-password; input-type: InputType.password; placeholder-text: "至少 6 位"; }
+                                    FieldLabel { text: "显示名"; }
+                                    LineEdit { text <=> root.new-user-display-name; placeholder-text: "例如：运营同学"; }
+                                    Button {
+                                        enabled: root.is-admin && !root.admin-loading;
+                                        visible: root.can-create-user;
+                                        text: "创建用户";
+                                        clicked => {
+                                            root.create-user-requested(root.new-user-username, root.new-user-password, root.new-user-display-name);
+                                        }
+                                    }
+                                }
+                            }
+
+                            PanelCard {
+                                title: "创建角色";
+                                subtitle: "角色编码建议使用英文，例如 auditor。";
+                                horizontal-stretch: 1;
+
+                                VerticalBox {
+                                    x: 18px;
+                                    y: 58px;
+                                    width: parent.width - 36px;
+                                    spacing: 8px;
+                                    FieldLabel { text: "角色名称"; }
+                                    LineEdit { text <=> root.new-role-name; placeholder-text: "例如：审计员"; }
+                                    FieldLabel { text: "角色编码"; }
+                                    LineEdit { text <=> root.new-role-code; placeholder-text: "例如：auditor"; }
+                                    FieldLabel { text: "描述"; }
+                                    LineEdit { text <=> root.new-role-description; placeholder-text: "可选"; }
+                                    Button {
+                                        enabled: root.is-admin && !root.admin-loading;
+                                        visible: root.can-create-role;
+                                        text: "创建角色";
+                                        clicked => {
+                                            root.create-role-requested(root.new-role-name, root.new-role-code, root.new-role-description);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        PanelCard {
+                            title: "创建菜单";
+                            subtitle: "父级菜单 ID 留空表示顶级菜单。";
+                            horizontal-stretch: 1;
+
+                            HorizontalLayout {
+                                x: 18px;
+                                y: 58px;
+                                width: parent.width - 36px;
+                                spacing: 12px;
+
+                                VerticalBox {
+                                    horizontal-stretch: 1;
+                                    spacing: 8px;
+                                    FieldLabel { text: "父级菜单 ID"; }
+                                    LineEdit { text <=> root.new-menu-parent-id; placeholder-text: "留空或输入整数"; }
+                                    FieldLabel { text: "菜单名称"; }
+                                    LineEdit { text <=> root.new-menu-name; placeholder-text: "例如：报表中心"; }
+                                    FieldLabel { text: "菜单编码"; }
+                                    LineEdit { text <=> root.new-menu-code; placeholder-text: "例如：reports"; }
+                                }
+
+                                VerticalBox {
+                                    horizontal-stretch: 1;
+                                    spacing: 8px;
+                                    FieldLabel { text: "路径"; }
+                                    LineEdit { text <=> root.new-menu-path; placeholder-text: "例如：/reports"; }
+                                    FieldLabel { text: "图标"; }
+                                    LineEdit { text <=> root.new-menu-icon; placeholder-text: "例如：BarChart3"; }
+                                    FieldLabel { text: "排序号"; }
+                                    LineEdit { text <=> root.new-menu-sort-order; placeholder-text: "例如：10"; }
+                                }
+                            }
+
+                            Button {
+                                x: 18px;
+                                y: parent.height - 54px;
+                                enabled: root.can-create-menu && !root.admin-loading;
+                                visible: root.can-create-menu;
+                                text: "创建菜单";
+                                clicked => {
+                                    root.create-menu-requested(
+                                        root.new-menu-parent-id,
+                                        root.new-menu-name,
+                                        root.new-menu-code,
+                                        root.new-menu-path,
+                                        root.new-menu-icon,
+                                        root.new-menu-sort-order
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.current-admin-section == 2 : Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+
+                    HorizontalLayout {
+                        spacing: 14px;
+
+                        PanelCard {
+                            title: "用户分配角色";
+                            subtitle: "输入用户 ID 和逗号分隔的角色 ID。";
+                            horizontal-stretch: 1;
+
+                            VerticalBox {
+                                x: 18px;
+                                y: 58px;
+                                width: parent.width - 36px;
+                                spacing: 8px;
+                                FieldLabel { text: "用户 ID"; }
+                                LineEdit { text <=> root.assign-user-id; placeholder-text: "例如：1"; }
+                                FieldLabel { text: "角色 ID 列表"; }
+                                LineEdit { text <=> root.assign-role-ids; placeholder-text: "例如：1,2,3"; }
+                                Button {
+                                    enabled: root.can-assign-user-roles && !root.admin-loading;
+                                    visible: root.can-assign-user-roles;
+                                    text: "保存角色分配";
+                                    clicked => {
+                                        root.assign-user-roles-requested(root.assign-user-id, root.assign-role-ids);
+                                    }
+                                }
+                            }
+                        }
+
+                        PanelCard {
+                            title: "角色分配菜单";
+                            subtitle: "输入角色 ID 和逗号分隔的菜单 ID。";
+                            horizontal-stretch: 1;
+
+                            VerticalBox {
+                                x: 18px;
+                                y: 58px;
+                                width: parent.width - 36px;
+                                spacing: 8px;
+                                FieldLabel { text: "角色 ID"; }
+                                LineEdit { text <=> root.assign-menu-role-id; placeholder-text: "例如：1"; }
+                                FieldLabel { text: "菜单 ID 列表"; }
+                                LineEdit { text <=> root.assign-menu-ids; placeholder-text: "例如：1,2,4"; }
+                                Button {
+                                    enabled: root.can-assign-role-menus && !root.admin-loading;
+                                    visible: root.can-assign-role-menus;
+                                    text: "保存菜单分配";
+                                    clicked => {
+                                        root.assign-role-menus-requested(root.assign-menu-role-id, root.assign-menu-ids);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,139 @@
+import { HomeView } from "components/home_view.slint";
+import { LoginView } from "components/login_view.slint";
+
+export component AppWindow inherits Window {
+    preferred-width: 1280px;
+    preferred-height: 820px;
+    min-width: 980px;
+    min-height: 700px;
+    title: "Slint Enterprise Console";
+
+    in-out property <bool> logged-in: false;
+    in-out property <bool> loading: false;
+    in-out property <string> status-message: "";
+    in-out property <bool> status-success: false;
+    in-out property <bool> remember-password: false;
+    in-out property <bool> show-password: false;
+    in-out property <string> saved-username: "";
+    in-out property <string> saved-password: "";
+    in-out property <string> api-base-url: "";
+    in-out property <string> welcome-name: "";
+    in-out property <string> session-summary: "";
+    in-out property <bool> is-admin: false;
+    in-out property <bool> can-refresh-admin: false;
+    in-out property <bool> can-create-user: false;
+    in-out property <bool> can-create-role: false;
+    in-out property <bool> can-create-menu: false;
+    in-out property <bool> can-assign-user-roles: false;
+    in-out property <bool> can-assign-role-menus: false;
+    in-out property <bool> admin-loading: false;
+    in-out property <bool> admin-success: false;
+    in-out property <string> admin-message: "";
+    in-out property <int> users-count: 0;
+    in-out property <int> roles-count: 0;
+    in-out property <int> menus-count: 0;
+    in-out property <string> users-summary: "";
+    in-out property <string> roles-summary: "";
+    in-out property <string> menus-summary: "";
+    in-out property <int> current-admin-section: 0;
+    in-out property <string> new-user-username: "";
+    in-out property <string> new-user-password: "";
+    in-out property <string> new-user-display-name: "";
+    in-out property <string> new-role-name: "";
+    in-out property <string> new-role-code: "";
+    in-out property <string> new-role-description: "";
+    in-out property <string> new-menu-parent-id: "";
+    in-out property <string> new-menu-name: "";
+    in-out property <string> new-menu-code: "";
+    in-out property <string> new-menu-path: "";
+    in-out property <string> new-menu-icon: "";
+    in-out property <string> new-menu-sort-order: "0";
+    in-out property <string> assign-user-id: "";
+    in-out property <string> assign-role-ids: "";
+    in-out property <string> assign-menu-role-id: "";
+    in-out property <string> assign-menu-ids: "";
+
+    callback login-requested(string, string, bool, string);
+    callback logout-requested();
+    callback refresh-admin-requested();
+    callback create-user-requested(string, string, string);
+    callback create-role-requested(string, string, string);
+    callback create-menu-requested(string, string, string, string, string, string);
+    callback assign-user-roles-requested(string, string);
+    callback assign-role-menus-requested(string, string);
+
+    login-page := LoginView {
+        visible: !root.logged-in;
+        loading: root.loading;
+        status-message: root.status-message;
+        status-success: root.status-success;
+        remember-password <=> root.remember-password;
+        show-password <=> root.show-password;
+        username <=> root.saved-username;
+        password <=> root.saved-password;
+        api-base-url <=> root.api-base-url;
+
+        login-requested(user-name, password, remember-password, api-base-url) => {
+            root.login-requested(user-name, password, remember-password, api-base-url);
+        }
+    }
+
+    home-page := HomeView {
+        visible: root.logged-in;
+        welcome-name: root.welcome-name;
+        session-summary: root.session-summary;
+        status-message: root.status-message;
+        status-success: root.status-success;
+        is-admin: root.is-admin;
+        can-refresh-admin: root.can-refresh-admin;
+        can-create-user: root.can-create-user;
+        can-create-role: root.can-create-role;
+        can-create-menu: root.can-create-menu;
+        can-assign-user-roles: root.can-assign-user-roles;
+        can-assign-role-menus: root.can-assign-role-menus;
+        admin-loading: root.admin-loading;
+        admin-success: root.admin-success;
+        admin-message: root.admin-message;
+        users-count: root.users-count;
+        roles-count: root.roles-count;
+        menus-count: root.menus-count;
+        users-summary: root.users-summary;
+        roles-summary: root.roles-summary;
+        menus-summary: root.menus-summary;
+        current-admin-section <=> root.current-admin-section;
+        new-user-username <=> root.new-user-username;
+        new-user-password <=> root.new-user-password;
+        new-user-display-name <=> root.new-user-display-name;
+        new-role-name <=> root.new-role-name;
+        new-role-code <=> root.new-role-code;
+        new-role-description <=> root.new-role-description;
+        new-menu-parent-id <=> root.new-menu-parent-id;
+        new-menu-name <=> root.new-menu-name;
+        new-menu-code <=> root.new-menu-code;
+        new-menu-path <=> root.new-menu-path;
+        new-menu-icon <=> root.new-menu-icon;
+        new-menu-sort-order <=> root.new-menu-sort-order;
+        assign-user-id <=> root.assign-user-id;
+        assign-role-ids <=> root.assign-role-ids;
+        assign-menu-role-id <=> root.assign-menu-role-id;
+        assign-menu-ids <=> root.assign-menu-ids;
+
+        logout-requested => { root.logout-requested(); }
+        refresh-admin-requested => { root.refresh-admin-requested(); }
+        create-user-requested(user-name, password, display-name) => {
+            root.create-user-requested(user-name, password, display-name);
+        }
+        create-role-requested(name, code, description) => {
+            root.create-role-requested(name, code, description);
+        }
+        create-menu-requested(parent-id, name, code, path, icon, sort-order) => {
+            root.create-menu-requested(parent-id, name, code, path, icon, sort-order);
+        }
+        assign-user-roles-requested(user-id, role-ids) => {
+            root.assign-user-roles-requested(user-id, role-ids);
+        }
+        assign-role-menus-requested(role-id, menu-ids) => {
+            root.assign-role-menus-requested(role-id, menu-ids);
+        }
+    }
+}
